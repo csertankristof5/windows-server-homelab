@@ -27,6 +27,20 @@ Das Skript fand fünf inaktive Konten, darunter zwei nie benutzte Testkonten (Pe
 
 ![Inaktive Konten](../screenshots/29-inaktive-konten.png)
 
+## Automatisierung
+
+Damit der Bericht nicht von Hand gestartet werden muss, läuft er als geplante Aufgabe jeden Montag um 8:00 Uhr:
+
+```powershell
+$Aktion = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-ExecutionPolicy Bypass -File C:\Scripts\Get-InactiveUsers.ps1 -Tage 90"
+$Trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 8:00
+Register-ScheduledTask -TaskName "InaktiveKontenBericht" -Action $Aktion -Trigger $Trigger
+```
+
+Der Testlauf wurde manuell gestartet und mit `LastTaskResult: 0` erfolgreich abgeschlossen; der nächste Lauf ist für Montag, 04.01.2027, 8:00 Uhr geplant.
+
+![Geplante Aufgabe](../screenshots/30-geplante-aufgabe.png)
+
 ## Gelernt
 
 - `LastLogonDate` ist leer bei Konten, die sich nie angemeldet haben — diese Fälle muss man über `WhenCreated` abfangen, sonst übersieht man genau die gefährlichsten Konten
